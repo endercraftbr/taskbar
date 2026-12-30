@@ -62,7 +62,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "windows": {
       "nsis": {
         "installerHooks": "./hooks.nsh"
@@ -73,7 +73,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc1QkY2OTg2NTFGQThBMEQKUldRTml2cFJobW0vZGZmNnhNQit3U0VBMDdMelVSdm9lektwM0NpOTF0enVqQ2ZtcC85cG00NDcK",
       "endpoints": [
-        "https://github.com/ScreenLabs/taskbar/releases/latest/download/latest.json"
+        "https://github.com/endercraftbr/taskbar/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

@@ -21,7 +21,6 @@ mod processes;
 mod servers;
 mod spectrum;
 mod system;
-mod update;
 mod t3;
 mod tray;
 mod vibrance;
@@ -180,7 +179,6 @@ async fn media_control(action: media::MediaAction) -> bool {
     tauri::async_runtime::spawn_blocking(move || media::control(action)).await.unwrap_or(false)
 }
 
-const UPDATE_TICK: Duration = Duration::from_secs(60);
 const PANEL_WARMUP: Duration = Duration::from_secs(2);
 
 fn offer_update(app: &AppHandle, update: tauri_plugin_updater::Update) -> String {
@@ -223,10 +221,6 @@ fn install_pending(app: &AppHandle) {
     });
 }
 
-fn any_fullscreen() -> bool {
-    placement::taskbars(config::Monitors::All).iter().any(|taskbar| placement::fullscreen_on(taskbar.monitor))
-}
-
 #[tauri::command]
 fn install_update(app: AppHandle) {
     install_pending(&app);
@@ -242,34 +236,6 @@ async fn check_update(app: AppHandle) -> Result<Option<String>, String> {
         Ok(None) => Ok(None),
         Err(_) => Err(UPDATE_CHECK_FAILED.into()),
     }
-}
-
-fn start_updater(app: &AppHandle) {
-    if cfg!(debug_assertions) {
-        return;
-    }
-    let handle = app.clone();
-    tauri::async_runtime::spawn(async move {
-        let mut last_check: Option<i64> = None;
-        loop {
-            let now = now_ms();
-            if update::check_due(last_check, now) {
-                last_check = Some(now);
-                if let Ok(updater) = handle.updater()
-                    && let Ok(Some(update)) = updater.check().await
-                {
-                    offer_update(&handle, update);
-                }
-            }
-            let found_at = handle.state::<State>().pending_update.lock().unwrap().as_ref().map(|(_, at)| *at);
-            if let Some(found_at) = found_at
-                && update::auto_install_due(found_at, now_ms(), any_fullscreen())
-            {
-                install_pending(&handle);
-            }
-            tokio::time::sleep(UPDATE_TICK).await;
-        }
-    });
 }
 
 fn publish_mic(app: &AppHandle, muted: Option<bool>) {
@@ -1106,7 +1072,6 @@ pub fn run() {
             start_visualizer(app.handle());
             start_obs(app.handle());
             vibrance::start(app.handle());
-            start_updater(app.handle());
             start_placement(app.handle());
             let ready = app.handle().clone();
             tauri::async_runtime::spawn(async move {

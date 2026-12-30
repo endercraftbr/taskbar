@@ -366,7 +366,7 @@ mod tests {
         let path = temp_file("config.toml");
         fs::write(&path, "screen_host = \"jogar.exemplo.com\"\n").unwrap();
         let config = load(&path);
-        assert_eq!(config.servers, vec![Server::new("jogar.exemplo.com"), servers::defaults()[1].clone()]);
+        assert_eq!(config.servers, vec![Server::new("jogar.exemplo.com")]);
         save(&path, &config).unwrap();
         assert!(!fs::read_to_string(&path).unwrap().contains("screen_host"));
         assert_eq!(load(&path), config);

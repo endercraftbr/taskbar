@@ -103,11 +103,7 @@ working = "azul"
 done = "verde"
 
 [[servers]]
-address = "redescreen.com"
-on = true
-
-[[servers]]
-address = "https://heroidle.com.br/online"
+address = "endercraft.com.br"
 on = true
 ```
 

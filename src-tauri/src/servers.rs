@@ -23,7 +23,7 @@ impl Server {
 }
 
 pub fn defaults() -> Vec<Server> {
-    vec![Server::new("redescreen.com"), Server::new("https://heroidle.com.br/online")]
+    vec![Server::new("endercraft.com.br")]
 }
 
 #[derive(Deserialize)]
@@ -207,7 +207,7 @@ mod tests {
 
     #[test]
     fn an_answer_only_touches_its_server() {
-        let blank = shown(&[], &defaults());
+        let blank = shown(&[], &[Server::new("redescreen.com"), Server::new("https://heroidle.com.br/online")]);
         assert_eq!(blank.len(), 2);
         assert!(blank.iter().all(|status| status.online.is_none() && !status.stale));
         let next = answered(&blank, "redescreen.com", Some(Answer { online: 334, icon: Some("a".into()) }));
@@ -227,7 +227,7 @@ mod tests {
 
     #[test]
     fn the_list_follows_the_settings() {
-        let before = answered(&shown(&[], &defaults()), "redescreen.com", Some(Answer { online: 5, icon: None }));
+        let before = answered(&shown(&[], &[Server::new("redescreen.com")]), "redescreen.com", Some(Answer { online: 5, icon: None }));
         let servers = [Server::new("b"), Server::new("redescreen.com"), Server { address: "c".into(), on: false }];
         let after = shown(&before, &servers);
         assert_eq!(after.iter().map(|s| (s.address.as_str(), s.online)).collect::<Vec<_>>(), vec![("b", None), ("redescreen.com", Some(5))]);
